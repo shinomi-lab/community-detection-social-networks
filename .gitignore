@@ -2,3 +2,6 @@
 archive
 ~$*.xlsx
 __pycache__/
+.venv/
+venv/
+.vscode/
