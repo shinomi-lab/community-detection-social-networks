@@ -33,8 +33,13 @@ type iteration struct {
 }
 
 type result struct {
-	compWithFalse  float64
-	indepWithFalse float64
+	compWithFalse   float64
+	indepWithFalse  float64
+	falseReachComp  float64
+	trueInCommComp  float64
+	trueOutCommComp float64
+	seedsComp       string
+	seedsIndep      string
 }
 
 // どのJSONの、どのIterationかを特定するためのジョブ構造体
@@ -212,7 +217,7 @@ func main() {
 					log.Fatalf("Unknown cost function: %s (JSON: %s)", j.param.CostFunc, jsonFiles[j.jsonIndex])
 				}
 
-				compWithFalse, indepWithFalse := exp.EvalInfmaxTF(
+				compWithFalse, indepWithFalse, extra := exp.EvalInfmaxTF(
 					j.iter.Seed,
 					j.param.GraphPath,
 					j.param.SampleSize,
@@ -227,8 +232,13 @@ func main() {
 					jsonIndex: j.jsonIndex,
 					iterIndex: j.iterIndex,
 					res: result{
-						compWithFalse:  compWithFalse,
-						indepWithFalse: indepWithFalse,
+						compWithFalse:   compWithFalse,
+						indepWithFalse:  indepWithFalse,
+						falseReachComp:  extra.FalseReachComp,
+						trueInCommComp:  extra.TrueInCommComp,
+						trueOutCommComp: extra.TrueOutCommComp,
+						seedsComp:       extra.SeedsComp,
+						seedsIndep:      extra.SeedsIndep,
 					},
 				}
 			}
@@ -302,7 +312,15 @@ func main() {
 		}
 		writer := csv.NewWriter(csvFile)
 
-		header := []string{"comp_with_false", "indep_with_false"}
+		header := []string{
+			"comp_with_false",
+			"indep_with_false",
+			"false_reach_comp",
+			"true_in_comm_comp",
+			"true_out_comm_comp",
+			"seeds_comp",
+			"seeds_indep",
+		}
 		if err := writer.Write(header); err != nil {
 			log.Fatalf("CSVヘッダー書き込みエラー: %v", err)
 		}
@@ -314,6 +332,11 @@ func main() {
 			row := []string{
 				strconv.FormatFloat(res.compWithFalse, 'f', -1, 64),
 				strconv.FormatFloat(res.indepWithFalse, 'f', -1, 64),
+				strconv.FormatFloat(res.falseReachComp, 'f', -1, 64),
+				strconv.FormatFloat(res.trueInCommComp, 'f', -1, 64),
+				strconv.FormatFloat(res.trueOutCommComp, 'f', -1, 64),
+				res.seedsComp,
+				res.seedsIndep,
 			}
 			if err := writer.Write(row); err != nil {
 				log.Fatalf("CSVデータ書き込みエラー: %v", err)

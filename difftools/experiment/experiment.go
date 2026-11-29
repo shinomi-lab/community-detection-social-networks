@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -693,6 +695,22 @@ func SimSubmod(
 	return S, hist
 }
 
+type EvalExtraInfo struct {
+	FalseReachComp  float64
+	TrueInCommComp  float64
+	TrueOutCommComp float64
+	SeedsComp       string
+	SeedsIndep      string
+}
+
+func joinNodeIDs(users []int) string {
+	parts := make([]string, len(users))
+	for i, u := range users {
+		parts[i] = strconv.Itoa(u)
+	}
+	return strings.Join(parts, ";")
+}
+
 func EvalInfmaxTF(
 	seed int64,
 	// edge list path
@@ -707,7 +725,7 @@ func EvalInfmaxTF(
 	costFunc opt.CostFunc,
 	// 【追加】選出対象とするコミュニティのノードIDリスト
 	targetCommunity []int,
-) (float64, float64) {
+) (float64, float64, EvalExtraInfo) {
 	r := rand.New(rand.NewSource(seed))
 	net := network.ReadEdgelist(graphPath)
 
@@ -722,6 +740,11 @@ func EvalInfmaxTF(
 
 	falseSeedSet := UsersToSeedSet(falseUsers, net, diff.SeedInfoF)
 	emptyFalseSeedSet := make([]diff.SeedInfo, net.N) // 単一情報用（偽情報なし）
+
+	targetCommMap := make(map[int]bool, len(targetCommunity))
+	for _, nodeID := range targetCommunity {
+		targetCommMap[nodeID] = true
+	}
 
 	// 1. 【競合あり DP】 指定コミュニティ内から偽情報を考慮した解 S_comp を選定
 	trueUsersComp, _ := opt.CommunityDP(
@@ -757,18 +780,18 @@ func EvalInfmaxTF(
 	wg.Add(2)
 
 	// ① 虚偽情報アリの解 (S_comp) の到達数
-	go func() {
+	go func(rng *rand.Rand) {
 		defer wg.Done()
-		dist := opt.RunInflProp(sampleSize, net, seedSetComp, probTable, popList, interestList, assumList, r1)
+		dist := opt.RunInflProp(sampleSize, net, seedSetComp, probTable, popList, interestList, assumList, targetCommMap, rng)
 		comp_with_false = dist[diff.InfoType_T]
-	}()
+	}(r1)
 
 	// ② 虚偽情報なしの解をアリに使ってみた解 (S_indep) の到達数
-	go func() {
+	go func(rng *rand.Rand) {
 		defer wg.Done()
-		dist := opt.RunInflProp(sampleSize, net, seedSetIndep, probTable, popList, interestList, assumList, r2)
+		dist := opt.RunInflProp(sampleSize, net, seedSetIndep, probTable, popList, interestList, assumList, targetCommMap, rng)
 		indep_with_false = dist[diff.InfoType_T]
-	}()
+	}(r2)
 
 	wg.Wait()
 
@@ -813,5 +836,20 @@ func EvalInfmaxTF(
 		)
 		trueWithFalse := dist2[diff.InfoType_T]
 	*/
-	return comp_with_false, indep_with_false //trueOnly, trueWithFalse
+
+	// 5. 追加評価軸（①偽情報到達数・②自コミュニティ内外・③シード集合）の集計
+	rExtra := rand.New(rand.NewSource(r.Int63()))
+	detailedComp := opt.RunInflPropDetailed(
+		sampleSize, net, seedSetComp, probTable, popList, interestList, assumList, targetCommMap, rExtra,
+	)
+
+	extra := EvalExtraInfo{
+		FalseReachComp:  detailedComp.FalseTotal,
+		TrueInCommComp:  detailedComp.TrueInComm,
+		TrueOutCommComp: detailedComp.TrueOutComm,
+		SeedsComp:       joinNodeIDs(trueUsersComp),
+		SeedsIndep:      joinNodeIDs(trueUsersIndep),
+	}
+
+	return comp_with_false, indep_with_false, extra //trueOnly, trueWithFalse
 }

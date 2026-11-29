@@ -20,6 +20,7 @@ func RunInflProp(
 	pop diff.PopList,
 	interestList diff.InterestList,
 	assumList diff.AssumList,
+	targetCommMap map[int]bool,
 	r *rand.Rand,
 ) map[diff.InfoType]float64 {
 
@@ -38,13 +39,53 @@ func RunInflProp(
 	ans[diff.InfoType_F] = float64(sumF) / float64(sampleSize)
 	ans[diff.InfoType_T] = float64(sumT) / float64(sampleSize)
 
-	/*
-		for i := 0; i < sampleSize; i++ {
-			var dist = diff.Diffuse(net, seedSet, userProbTable, pop, interestList, assumList, r) //-1 is correct?
-			ans[diff.InfoType_F] += float64(len(dist[diff.InfoType_F])) / float64(sampleSize)
-			ans[diff.InfoType_T] += float64(len(dist[diff.InfoType_T])) / float64(sampleSize)
-		}
-	*/
+	for i := 0; i < sampleSize; i++ {
+		var dist = diff.Diffuse(net, seedSet, userProbTable, pop, interestList, assumList, r) //-1 is correct?
+		ans[diff.InfoType_F] += float64(len(dist[diff.InfoType_F])) / float64(sampleSize)
+		ans[diff.InfoType_T] += float64(len(dist[diff.InfoType_T])) / float64(sampleSize)
+	}
 
 	return ans
+
+}
+
+type DetailedPropStats struct {
+	TrueTotal   float64
+	FalseTotal  float64
+	TrueInComm  float64
+	TrueOutComm float64
+}
+
+func RunInflPropDetailed(
+	sampleSize int,
+	net network.Network,
+	seedSet []diff.SeedInfo,
+	userProbTable diff.UserProbTable,
+	pop diff.PopList,
+	interestList diff.InterestList,
+	assumList diff.AssumList,
+	targetCommMap map[int]bool,
+	r *rand.Rand,
+) DetailedPropStats {
+	var stats DetailedPropStats
+	denom := float64(sampleSize)
+
+	for i := 0; i < sampleSize; i++ {
+		dist := diff.Diffuse(net, seedSet, userProbTable, pop, interestList, assumList, r)
+		stats.TrueTotal += float64(len(dist[diff.InfoType_T])) / denom
+		stats.FalseTotal += float64(len(dist[diff.InfoType_F])) / denom
+
+		inCount, outCount := 0, 0
+		for _, nodeID := range dist[diff.InfoType_T] {
+			if targetCommMap[nodeID] {
+				inCount++
+			} else {
+				outCount++
+			}
+		}
+		stats.TrueInComm += float64(inCount) / denom
+		stats.TrueOutComm += float64(outCount) / denom
+	}
+
+	return stats
 }
