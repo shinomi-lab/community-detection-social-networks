@@ -20,7 +20,6 @@ func RunInflProp(
 	pop diff.PopList,
 	interestList diff.InterestList,
 	assumList diff.AssumList,
-	targetCommMap map[int]bool,
 	r *rand.Rand,
 ) map[diff.InfoType]float64 {
 

@@ -782,14 +782,14 @@ func EvalInfmaxTF(
 	// ① 虚偽情報アリの解 (S_comp) の到達数
 	go func(rng *rand.Rand) {
 		defer wg.Done()
-		dist := opt.RunInflProp(sampleSize, net, seedSetComp, probTable, popList, interestList, assumList, targetCommMap, rng)
+		dist := opt.RunInflProp(sampleSize, net, seedSetComp, probTable, popList, interestList, assumList, rng)
 		comp_with_false = dist[diff.InfoType_T]
 	}(r1)
 
 	// ② 虚偽情報なしの解をアリに使ってみた解 (S_indep) の到達数
 	go func(rng *rand.Rand) {
 		defer wg.Done()
-		dist := opt.RunInflProp(sampleSize, net, seedSetIndep, probTable, popList, interestList, assumList, targetCommMap, rng)
+		dist := opt.RunInflProp(sampleSize, net, seedSetIndep, probTable, popList, interestList, assumList, rng)
 		indep_with_false = dist[diff.InfoType_T]
 	}(r2)
 
