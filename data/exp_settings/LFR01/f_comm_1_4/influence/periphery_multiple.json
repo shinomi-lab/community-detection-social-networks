@@ -10,7 +10,7 @@
     4756
   ],
   "cost_func": "influence",
-  "sample_size": 10,
+  "sample_size": 100,
   "iterations": [
     {
       "seed": 0,
