@@ -15,39 +15,35 @@
   "iterations": [
     {
       "seed": 0,
-      "capacity": 50
-    },
-    {
-      "seed": 0,
       "capacity": 100
     },
     {
       "seed": 0,
-      "capacity": 150
+      "capacity": 200
     },
     {
       "seed": 0,
-      "capacity": 200
+      "capacity": 300
     },
     {
-      "seed": 1,
-      "capacity": 50
+      "seed": 0,
+      "capacity": 400
     },
     {
       "seed": 1,
       "capacity": 100
-    },
-    {
-      "seed": 1,
-      "capacity": 150
     },
     {
       "seed": 1,
       "capacity": 200
     },
     {
-      "seed": 2,
-      "capacity": 50
+      "seed": 1,
+      "capacity": 300
+    },
+    {
+      "seed": 1,
+      "capacity": 400
     },
     {
       "seed": 2,
@@ -55,31 +51,31 @@
     },
     {
       "seed": 2,
-      "capacity": 150
+      "capacity": 200
     },
     {
       "seed": 2,
-      "capacity": 200
+      "capacity": 300
     },
     {
-      "seed": 3,
-      "capacity": 50
+      "seed": 2,
+      "capacity": 400
     },
     {
       "seed": 3,
       "capacity": 100
-    },
-    {
-      "seed": 3,
-      "capacity": 150
     },
     {
       "seed": 3,
       "capacity": 200
     },
     {
-      "seed": 4,
-      "capacity": 50
+      "seed": 3,
+      "capacity": 300
+    },
+    {
+      "seed": 3,
+      "capacity": 400
     },
     {
       "seed": 4,
@@ -87,15 +83,15 @@
     },
     {
       "seed": 4,
-      "capacity": 150
+      "capacity": 200
     },
     {
       "seed": 4,
-      "capacity": 200
+      "capacity": 300
     },
     {
-      "seed": 5,
-      "capacity": 50
+      "seed": 4,
+      "capacity": 400
     },
     {
       "seed": 5,
@@ -103,15 +99,15 @@
     },
     {
       "seed": 5,
-      "capacity": 150
+      "capacity": 200
     },
     {
       "seed": 5,
-      "capacity": 200
+      "capacity": 300
     },
     {
-      "seed": 6,
-      "capacity": 50
+      "seed": 5,
+      "capacity": 400
     },
     {
       "seed": 6,
@@ -119,15 +115,15 @@
     },
     {
       "seed": 6,
-      "capacity": 150
+      "capacity": 200
     },
     {
       "seed": 6,
-      "capacity": 200
+      "capacity": 300
     },
     {
-      "seed": 7,
-      "capacity": 50
+      "seed": 6,
+      "capacity": 400
     },
     {
       "seed": 7,
@@ -135,15 +131,15 @@
     },
     {
       "seed": 7,
-      "capacity": 150
-    },
-    {
-      "seed": 7,
       "capacity": 200
     },
     {
-      "seed": 8,
-      "capacity": 50
+      "seed": 7,
+      "capacity": 300
+    },
+    {
+      "seed": 7,
+      "capacity": 400
     },
     {
       "seed": 8,
@@ -151,11 +147,15 @@
     },
     {
       "seed": 8,
-      "capacity": 150
+      "capacity": 200
     },
     {
       "seed": 8,
-      "capacity": 200
+      "capacity": 300
+    },
+    {
+      "seed": 8,
+      "capacity": 400
     }
   ]
 }
